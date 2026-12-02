@@ -340,7 +340,35 @@ function openAuthModal(mode = 'citizen-login') {
     }
     window.location.href = data.redirect || 'citizen.html';
   });
+  // 6. Staff Login Submit
+  document.getElementById('staffLoginForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('staffLoginErr');
+    if (errEl) errEl.textContent = '';
 
+    try {
+      const res = await fetch('api/auth.php?action=staff_login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('staffUsername').value.trim(),
+          password: document.getElementById('staffPassword').value.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        if (errEl) errEl.textContent = data.error || 'Staff sign-in failed.';
+        return;
+      }
+      if (data.mfa_required) {
+        window.location.href = data.redirect || 'verify_mfa.html';
+        return;
+      }
+      window.location.href = data.redirect || 'admin.html';
+    } catch {
+      if (errEl) errEl.textContent = 'Connection error. Please try again.';
+    }
+  });
   // 7. Public Certificate Verifier
   document.getElementById('publicVerifyForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
