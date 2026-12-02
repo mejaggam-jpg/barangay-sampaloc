@@ -229,7 +229,7 @@ function openAuthModal(mode = 'citizen-login') {
     }
   });
 
-  // 5. Citizen Registration Submit
+  // 5. Citizen Registration Submit (Strict Validation + Real-Time Input Filters)
   const extractPh10Digits = (val) => {
     let digits = String(val ?? '').replace(/\D/g, '');
     if (!digits) return '';
@@ -238,7 +238,36 @@ function openAuthModal(mode = 'citizen-login') {
     return digits.slice(0, 10);
   };
 
+  const regFirstEl = document.getElementById('regFirstName');
+  const regMiEl = document.getElementById('regMi');
+  const regLastEl = document.getElementById('regLastName');
+  const regDobEl = document.getElementById('regDob');
+  const regHouseholdEl = document.getElementById('regHousehold');
   const regContactEl = document.getElementById('regContact');
+  const regEmailEl = document.getElementById('regEmail');
+  const regOccEl = document.getElementById('regOccupation');
+  const regPinEl = document.getElementById('regPin');
+
+  const todayIso = new Date().toISOString().split('T')[0];
+  if (regDobEl) regDobEl.max = todayIso;
+
+  // Real-time input filters (blocks numbers/symbols as you type)
+  const lettersOnly = (el) => el?.addEventListener('input', () => {
+    el.value = el.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿÑñ '-]/g, '');
+  });
+  lettersOnly(regFirstEl);
+  lettersOnly(regLastEl);
+  lettersOnly(regOccEl);
+
+  regMiEl?.addEventListener('input', () => {
+    const letters = regMiEl.value.replace(/[^A-Za-zÀ-ÖØ-öø-ÿÑñ]/g, '').slice(0, 2).toUpperCase();
+    regMiEl.value = letters ? (regMiEl.value.includes('.') ? `${letters}.` : letters) : '';
+  });
+
+  regHouseholdEl?.addEventListener('input', () => {
+    regHouseholdEl.value = regHouseholdEl.value.replace(/\D/g, '').slice(0, 5);
+  });
+
   if (regContactEl) {
     regContactEl.maxLength = 16;
     regContactEl.addEventListener('input', () => {
@@ -250,67 +279,66 @@ function openAuthModal(mode = 'citizen-login') {
   citizenRegisterForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const errEl = document.getElementById('citRegErr');
+    const fail = (msg, el) => {
+      if (errEl) errEl.textContent = msg;
+      el?.focus();
+      return;
+    };
     if (errEl) errEl.textContent = '';
 
+    const nameRe = /^[A-Za-zÀ-ÖØ-öø-ÿÑñ]+(?:[ '-][A-Za-zÀ-ÖØ-öø-ÿÑñ]+)*$/;
+    const first = (regFirstEl?.value || '').trim().replace(/\s+/g, ' ');
+    const mi = (regMiEl?.value || '').trim();
+    const last = (regLastEl?.value || '').trim().replace(/\s+/g, ' ');
+    const dob = (regDobEl?.value || '').trim();
+    const hh = (regHouseholdEl?.value || '').trim();
     const contactDigits = extractPh10Digits(regContactEl?.value || '');
-    if (!/^9\d{9}$/.test(contactDigits)) {
-      if (errEl) errEl.textContent = 'Enter 10 digits starting with 9 after +63 (e.g. 9171234567).';
-      regContactEl?.focus();
-      return;
-    }
+    const email = (regEmailEl?.value || '').trim().toLowerCase();
+    const occ = (regOccEl?.value || '').trim().replace(/\s+/g, ' ');
+    const pin = (regPinEl?.value || '').trim();
+
+    if (first.length < 2 || !nameRe.test(first)) return fail('First Name must be 2–60 letters only (no numbers or symbols).', regFirstEl);
+    if (mi && !/^[A-Za-zÀ-ÖØ-öø-ÿÑñ]{1,2}\.?$/.test(mi)) return fail('Middle Initial must be 1–2 letters only.', regMiEl);
+    if (last.length < 2 || !nameRe.test(last)) return fail('Last Name must be 2–60 letters only (no numbers or symbols).', regLastEl);
+
+    if (!dob || dob > todayIso) return fail('Date of Birth cannot be in the future.', regDobEl);
+    const dobDate = new Date(dob + 'T00:00:00');
+    const minDob = new Date();
+    minDob.setFullYear(minDob.getFullYear() - 125);
+    if (isNaN(dobDate.getTime()) || dobDate < minDob) return fail('Please enter a valid Date of Birth.', regDobEl);
+
+    if (hh && !/^\d{5}$/.test(hh)) return fail('Household No. must be exactly 5 digits (or leave blank).', regHouseholdEl);
+    if (!/^9\d{9}$/.test(contactDigits)) return fail('Enter 10 digits starting with 9 after +63 (e.g. 9171234567).', regContactEl);
+    if (!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)) return fail('Please enter a valid email address.', regEmailEl);
+    if (occ && (occ.length < 2 || !nameRe.test(occ))) return fail('Occupation must contain letters only (no numbers).', regOccEl);
+    if (pin.length < 4 || pin.length > 32) return fail('Portal PIN / Password must be 4–32 characters.', regPinEl);
 
     const res = await fetch('api/auth.php?action=citizen_register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        first_name: document.getElementById('regFirstName').value.trim(),
-        middle_initial: document.getElementById('regMi').value.trim(),
-        last_name: document.getElementById('regLastName').value.trim(),
-        dob: document.getElementById('regDob').value,
+        first_name: first,
+        middle_initial: mi,
+        last_name: last,
+        dob,
         gender: document.getElementById('regGender').value,
         civil_status: document.getElementById('regCivil').value,
         purok: document.getElementById('regPurok').value,
-        household_no: document.getElementById('regHousehold').value.trim(),
+        household_no: hh,
         is_household_head: document.getElementById('regHouseholdHead')?.checked ? 1 : 0,
         contact: `+63${contactDigits}`,
-        email: document.getElementById('regEmail').value.trim(),
-        occupation: document.getElementById('regOccupation').value.trim(),
-        pin: document.getElementById('regPin').value,
+        email,
+        occupation: occ,
+        pin,
       }),
     });
-    
+
     const data = await res.json();
     if (!data.ok) {
       if (errEl) errEl.textContent = data.error || 'Registration failed.';
       return;
     }
     window.location.href = data.redirect || 'citizen.html';
-  });
-
-  // 6. Staff Login Submit
-  document.getElementById('staffLoginForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById('staffLoginErr');
-    if (errEl) errEl.textContent = '';
-
-    const res = await fetch('api/auth.php?action=staff_login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: document.getElementById('staffUsername').value.trim(),
-        password: document.getElementById('staffPassword').value,
-      }),
-    });
-    const data = await res.json();
-    if (!data.ok) {
-      if (errEl) errEl.textContent = data.error || 'Staff sign-in failed.';
-      return;
-    }
-    if (data.mfa_required) {
-      window.location.href = data.redirect || 'verify_mfa.html';
-      return;
-    }
-    window.location.href = data.redirect || 'admin.html';
   });
 
   // 7. Public Certificate Verifier
