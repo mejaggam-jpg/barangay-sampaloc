@@ -8,5 +8,5 @@
 // localStorage pre-seeded with all Barangay Sampaloc I records).
 // ============================================================================
 
-window.SUPABASE_URL = "https://xvexpdbervefjquqnmtn.supabase.co/rest/v1/";
+window.SUPABASE_URL = "https://xvexpdbervefjquqnmtn.supabase.co";
 window.SUPABASE_ANON_KEY = "sb_publishable_4bjSQdkvk-BkMM-eaZZh5Q_PemiStfV";
