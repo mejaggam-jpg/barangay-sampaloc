@@ -854,7 +854,7 @@
     const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
     if (urlStr.includes('api/advisories.php') || urlStr.includes('api/auth.php') || urlStr.includes('api/citizen.php') || urlStr.includes('api/admin.php')) {
       try {
-        const u = new URL(urlStr, window.location.origin);
+        const u = new URL(urlStr, window.location.href);
         const { data, formData } = await parseBody(init);
         const action = u.searchParams.get('action') || data.action || '';
         if (u.pathname.endsWith('api/advisories.php')) return await handleAdvisories(u.searchParams);
