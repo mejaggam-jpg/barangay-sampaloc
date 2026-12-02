@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Command Center — Barangay Sampaloc I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="assets/css/app.css?v=4">
+  <link rel="stylesheet" href="assets/css/civic-theme.css?v=3">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar" id="adminSidebar">
+    <div class="sb-brand">
+      <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc I Seal" class="sb-brand-logo">
+      <div class="sb-brand-text">
+        <b>Barangay Sampaloc I</b>
+        <span>Admin Command Center</span>
+      </div>
+    </div>
+
+    <div class="sb-section-label">Core Governance</div>
+    <div class="nav-item active" data-page="dashboard">
+      <div class="nav-item-left"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></div>
+    </div>
+    <div class="nav-item" data-page="residents">
+      <div class="nav-item-left"><i data-lucide="users"></i><span>Residents</span></div>
+    </div>
+    <div class="nav-item" data-page="households">
+      <div class="nav-item-left"><i data-lucide="home"></i><span>Households</span></div>
+    </div>
+    <div class="nav-item" data-page="certificates">
+      <div class="nav-item-left"><i data-lucide="file-badge"></i><span>Certificates</span></div>
+      <span class="nav-pill gold" id="sbPendingCertPill" style="display:none;">0</span>
+    </div>
+    <div class="nav-item" data-page="cert-generation">
+      <div class="nav-item-left"><i data-lucide="file-plus-2"></i><span>Issue Certificate</span></div>
+    </div>
+    <div class="nav-item" data-page="blotter">
+      <div class="nav-item-left"><i data-lucide="shield-alert"></i><span>Blotter Cases</span></div>
+      <span class="nav-pill" id="sbActiveBlotterPill" style="display:none;">0</span>
+    </div>
+
+    <div class="sb-section-label">Community &amp; System</div>
+    <div class="nav-item" data-page="announcements">
+      <div class="nav-item-left"><i data-lucide="megaphone"></i><span>Advisories</span></div>
+    </div>
+    <div class="nav-item" data-page="users" id="navUsersItem" style="">
+      <div class="nav-item-left"><i data-lucide="user-cog"></i><span>User Management</span></div>
+    </div>
+    <div class="nav-item" data-page="logs">
+      <div class="nav-item-left"><i data-lucide="history"></i><span>Activity Logs</span></div>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <div class="nav-item-left"><i data-lucide="settings"></i><span>Settings</span></div>
+    </div>
+
+    <div class="sb-footer">
+      <a href="logout.html?role=staff" class="nav-item">
+        <div class="nav-item-left"><i data-lucide="log-out"></i><span>Logout</span></div>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="adminMobileMenu"><i data-lucide="menu"></i></button>
+        <div class="quick-search">
+          <i data-lucide="search"></i>
+          <input type="text" id="globalQuickSearch" placeholder="Quick search resident, CR-xxxx, or BLT-xxxx...">
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-outline btn-sm" id="syncRefreshBtn" title="Refresh live database"><i data-lucide="refresh-cw"></i> Sync</button>
+        <div class="notif-btn" id="notifBellBtn" title="Incoming Citizen Portal & Pending Alerts">
+          <i data-lucide="bell"></i>
+          <span class="notif-dot" id="notifBadgeCount" style="display:none;">0</span>
+        </div>
+        <div class="user-chip" data-page="settings">
+          <div class="avatar" id="topStaffAvatar">--</div>
+          <div class="user-chip-info">
+            <b id="topStaffName"></b>
+            <span id="topStaffRole"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="notif-drawer" id="notifDrawer">
+        <div class="notif-head">
+          <span>Incoming Alerts &amp; Citizen Queue</span>
+          <span class="badge info" id="notifDrawerCount">0</span>
+        </div>
+        <div class="notif-list" id="notifDrawerList"></div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- 1. DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h2>Executive Barangay Dashboard</h2>
+            <p>Real-time overview of citizens, households, certificate processing, and peace &amp; order cases.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" data-page="cert-generation"><i data-lucide="file-plus"></i> Issue Certificate</button>
+            <button type="button" class="btn btn-gold" id="dashQuickAddRes"><i data-lucide="user-plus"></i> Register Resident</button>
+          </div>
+        </div>
+
+        <div class="portal-banner" id="citizenQueueBanner" style="display:none;">
+          <div class="portal-banner-left">
+            <div class="portal-banner-icon"><i data-lucide="smartphone"></i></div>
+            <div>
+              <strong style="font-size:14.5px;" id="citizenQueueTitle">Online Citizen Portal Requests Waiting</strong>
+              <div style="font-size:12.5px;color:#cbd5e1;" id="citizenQueueSub">Residents have submitted remote requests requiring secretariat review.</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-gold btn-sm" id="reviewPortalQueueBtn">Review Queue →</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card clickable" data-go="residents">
+            <div class="kpi-top">
+              <div class="kpi-icon" style="background:var(--navy-100);color:var(--navy-800);"><i data-lucide="users"></i></div>
+              <span class="badge info">Directory →</span>
+            </div>
+            <div class="kpi-val" id="dashResidents">0</div>
+            <div class="kpi-label">Active Registered Citizens</div>
+            <div class="kpi-sub" style="color:var(--emerald-600);" id="dashVoterSub">0 registered voters</div>
+          </div>
+
+          <div class="kpi-card clickable" data-go="households">
+            <div class="kpi-top">
+              <div class="kpi-icon" style="background:var(--gold-100);color:var(--amber-600);"><i data-lucide="home"></i></div>
+              <span class="badge gold">Registry →</span>
+            </div>
+            <div class="kpi-val" id="dashHouseholds">0</div>
+            <div class="kpi-label">Total Households</div>
+            <div class="kpi-sub" style="color:var(--slate-500);">Across Puroks 1–4</div>
+          </div>
+
+          <div class="kpi-card clickable" data-go="certificates-approved">
+            <div class="kpi-top">
+              <div class="kpi-icon" style="background:var(--emerald-100);color:var(--emerald-600);"><i data-lucide="file-check-2"></i></div>
+              <span class="badge success">Issued →</span>
+            </div>
+            <div class="kpi-val" id="dashCerts">0</div>
+            <div class="kpi-label">Certificates Processed</div>
+            <div class="kpi-sub" style="color:var(--amber-600);" id="dashPendingCertSub">0 awaiting approval</div>
+          </div>
+
+          <div class="kpi-card clickable" data-go="blotter">
+            <div class="kpi-top">
+              <div class="kpi-icon" style="background:var(--rose-100);color:var(--rose-600);"><i data-lucide="shield-alert"></i></div>
+              <span class="badge danger">Cases →</span>
+            </div>
+            <div class="kpi-val" id="dashBlotter">0</div>
+            <div class="kpi-label">Active Blotter Cases</div>
+            <div class="kpi-sub" style="color:var(--rose-600);" id="dashBlotterSub">Pending &amp; ongoing mediation</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px;">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Citizens &amp; Households by Purok</h3>
+              <span class="badge neutral">Live MySQL Data</span>
+            </div>
+            <div class="chart-wrap"><canvas id="purokChart"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Population by Age Bracket</h3>
+              <span class="badge info">Demographics</span>
+            </div>
+            <div class="chart-wrap"><canvas id="dashAgeChart"></canvas></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Certificates by Document Type</h3>
+              <span class="badge gold">Issuance Mix</span>
+            </div>
+            <div class="chart-wrap"><canvas id="dashCertTypeChart"></canvas></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px;">
+          <div class="panel">
+            <div class="panel-head"><h3>Gender Distribution</h3></div>
+            <p id="dashRpGender" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;margin:0;"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Blotter Case Breakdown</h3></div>
+            <p id="dashRpBlotter" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;margin:0;"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Households per Purok</h3></div>
+            <p id="dashRpHouseholds" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;margin:0;"></p>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start;">
+          <div class="table-card">
+            <div style="padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--slate-100);">
+              <h3 style="font-size:15px;color:var(--slate-900);">Pending Certificate Requests <span style="font-weight:500;color:var(--slate-500);font-size:12.5px;">&middot; Walk-In &amp; Citizen Portal</span></h3>
+              <button type="button" class="btn btn-outline btn-sm" id="dashViewPendingBtn">Manage All Requests →</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Request ID</th><th>Resident</th><th>Document Type</th><th>Source</th><th>Date</th><th>Quick Action</th></tr></thead>
+                <tbody id="dashCertBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Recent System &amp; Citizen Activity</h3>
+              <button type="button" class="btn btn-outline btn-sm" data-page="logs">Full Log</button>
+            </div>
+            <div id="dashActivity"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. RESIDENTS DIRECTORY -->
+      <section class="page" id="page-residents">
+        <div class="page-head">
+          <div>
+            <h2>Citizen &amp; Resident Directory</h2>
+            <p id="residentsSubtitle">Manage all registered citizens across Puroks 1–4.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" id="exportDataBtn"><i data-lucide="download"></i> Export CSV</button>
+            <button type="button" class="btn btn-gold" id="addResidentBtn"><i data-lucide="user-plus"></i> Add Resident</button>
+            <button type="button" class="btn btn-outline" id="newHouseholdBtn"><i data-lucide="home-plus"></i> New Household</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="residentSearch" placeholder="Search by name, Resident ID (RS-xxxxx), or Household No...">
+            <select id="purokFilter">
+              <option value="">All Puroks</option>
+              <option value="Purok 1">Purok 1</option>
+              <option value="Purok 2">Purok 2</option>
+              <option value="Purok 3">Purok 3</option>
+              <option value="Purok 4">Purok 4</option>
+            </select>
+            <select id="statusFilter">
+              <option value="">All Status</option>
+              <option value="Active">Active</option>
+              <option value="Planning to Move Out">Planning to Move Out</option>
+              <option value="Moved Out">Moved Out</option>
+              <option value="Archived">Archived</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="clearFiltersBtn">Reset</button>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort-key="resident_code">Resident ID</th>
+                  <th data-sort-key="full_name">Full Name</th>
+                  <th data-sort-key="household_no">Household</th>
+                  <th data-sort-key="purok">Address</th>
+                  <th data-sort-key="contact">Contact</th>
+                  <th data-sort-key="civil_status">Civil Status</th>
+                  <th data-sort-key="status">Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="residentsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="residentsRangeLabel"></span>
+            <div class="pg-btns" id="residentsPgBtns"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. RESIDENT PROFILE VIEW -->
+      <section class="page" id="page-resident-profile">
+        <div class="page-head">
+          <div>
+            <h2>Citizen Profile</h2>
+            <p id="rpvResidentIdLabel">Resident ID: —</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" id="rpvBackBtn"><i data-lucide="arrow-left"></i> Back</button>
+            <button type="button" class="btn btn-outline" id="rpvEditBtn"><i data-lucide="pencil"></i> Edit</button>
+            <button type="button" class="btn btn-outline" id="rpvPrintBtn"><i data-lucide="printer"></i> Print Record</button>
+            <button type="button" class="btn btn-outline" id="rpvPlanMoveOutBtn" data-res-status="Planning to Move Out"><i data-lucide="calendar-clock"></i> Plan Move-Out</button>
+            <button type="button" class="btn btn-danger-outline" id="rpvArchiveBtn">Archive</button>
+          </div>
+        </div>
+
+        <div class="panel profile-hero">
+          <div class="profile-hero-left">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:6px;">
+              <div class="avatar lg" id="rpvAvatar" style="overflow:hidden;padding:0;">--</div>
+              <input type="file" id="rpvAvatarInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
+              <button type="button" class="btn btn-outline btn-sm" id="rpvChangeAvatarBtn">
+                <i data-lucide="camera"></i> Change Photo
+              </button>
+            </div>
+            <div>
+              <h2 style="font-size:20px;color:var(--slate-900);" id="rpvName">—</h2>
+              <p style="font-size:13.5px;color:var(--slate-500);margin-top:2px;" id="rpvSubtitle">—</p>
+              <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="badge success" id="rpvStatusBadge">Active</span>
+                <span class="badge info" id="rpvVoterBadge">Registered Voter</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-navy" id="rpvIssueCertBtn"><i data-lucide="file-plus"></i> Issue Certificate for Resident</button>
+        </div>
+
+        <div class="grid-even">
+          <div class="panel">
+            <div class="panel-head"><h3>Personal Information</h3></div>
+            <div class="info-grid">
+              <div class="info-item"><p class="lbl">Full Name</p><p class="val" id="rpvFullName">—</p></div>
+              <div class="info-item"><p class="lbl">Date of Birth</p><p class="val" id="rpvDOB">—</p></div>
+              <div class="info-item"><p class="lbl">Gender</p><p class="val" id="rpvGender">—</p></div>
+              <div class="info-item"><p class="lbl">Civil Status</p><p class="val" id="rpvCivilStatus">—</p></div>
+              <div class="info-item"><p class="lbl">Occupation</p><p class="val" id="rpvOccupation">—</p></div>
+              <div class="info-item"><p class="lbl">Citizenship</p><p class="val" id="rpvCitizenship">—</p></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Contact &amp; Household Details</h3></div>
+            <div class="info-grid">
+              <div class="info-item"><p class="lbl">Mobile Number</p><p class="val" id="rpvContact">—</p></div>
+              <div class="info-item"><p class="lbl">Email Address</p><p class="val" id="rpvEmail">—</p></div>
+              <div class="info-item"><p class="lbl">Household No.</p><p class="val" id="rpvHousehold">—</p></div>
+              <div class="info-item"><p class="lbl">Address</p><p class="val" id="rpvAddress">—</p></div>
+              <div class="info-item"><p class="lbl">Household Head</p><p class="val" id="rpvHouseholdHead">—</p></div>
+              <div class="info-item"><p class="lbl">Declared Household Size</p><p class="val" id="rpvHouseholdMembers">—</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-even">
+          <div class="panel">
+            <div class="panel-head"><h3>Registered Household Members</h3></div>
+            <div id="rpvFamilyList"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Certificate Request History</h3></div>
+            <div id="rpvCertHistoryList"></div>
+          </div>
+          <div class="panel" id="adminResPdfVaultPanel" style="grid-column:1 / -1;">
+            <div class="panel-head">
+              <h3>Resident PDF Vault (Valid IDs &amp; Supporting Documents)</h3>
+              <span class="badge gold" id="adminResPdfCountBadge">0 PDFs</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--slate-500);margin-bottom:14px;">
+              Cross-check uploaded PDF IDs and supporting files before approving or releasing certificates.
+            </p>
+            <div id="adminResPdfList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2C. RESIDENT ADD / EDIT VIEW -->
+      <section class="page" id="page-resident-edit">
+        <div class="page-head">
+          <div>
+            <h2 id="rePageTitle">Edit Citizen Record</h2>
+            <p id="reResidentIdLabel">Resident ID: —</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" id="reCancelBtn"><i data-lucide="x"></i> Cancel</button>
+            <button type="button" class="btn btn-navy" id="reSaveBtn"><i data-lucide="save"></i> Save to Database</button>
+          </div>
+        </div>
+
+        <div class="grid-even">
+          <div class="panel">
+            <div class="panel-head"><h3>Personal Information</h3></div>
+            <div class="name-split-grid">
+              <div class="field"><label>First Name *</label><input id="reFirstName" maxlength="60" placeholder="e.g. Maria"></div>
+              <div class="field"><label>M.I. (Opt.)</label><input id="reMiddleInitial" maxlength="3" placeholder="C."></div>
+              <div class="field"><label>Last Name *</label><input id="reLastName" maxlength="60" placeholder="e.g. Santos"></div>
+            </div>
+            <div class="info-grid">
+              <div class="field"><label>Date of Birth (Opt.)</label><input type="date" id="reDOB"></div>
+              <div class="field"><label>Gender *</label><select id="reGender"><option>Male</option><option>Female</option></select></div>
+              <div class="field"><label>Civil Status *</label><select id="reCivilStatus"><option>Single</option><option>Married</option><option>Widowed</option><option>Separated</option></select></div>
+              <div class="field"><label>Occupation (Opt.)</label><input id="reOccupation" maxlength="100" placeholder="e.g. Teacher"></div>
+              <div class="field"><label>Citizenship *</label><input id="reCitizenship" maxlength="60" value="Filipino"></div>
+              <div class="field">
+                <label>Voter Status</label>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:500;padding-top:8px;">
+                  <input type="checkbox" id="reVoterStatus" style="width:auto;"> Registered Barangay Voter
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Contact &amp; Household Information</h3></div>
+            <div class="info-grid">
+              <div class="field">
+                <label for="reContact">Mobile Number (Opt.)</label>
+                <div class="ph-mobile-wrap">
+                  <span class="ph-mobile-prefix">+63</span>
+                  <input type="tel" id="reContact" inputmode="numeric" pattern="9\d{9}" maxlength="16" placeholder="9171234567">
+                </div>
+                <span class="field-error"></span>
+              </div>
+              <div class="field">
+                <label>Email Address (Opt.)</label>
+                <input type="email" id="reEmail" maxlength="120" placeholder="resident@email.com">
+                <span class="field-error" id="reEmailError">Enter a valid email address.</span>
+              </div>
+              <div class="field">
+                <label>Household No. (5 Digits) *</label>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-weight:700;color:var(--slate-500);">HH-</span>
+                  <input id="reHouseholdNum" maxlength="5" inputmode="numeric" pattern="\d{5}" placeholder="00231">
+                </div>
+                <span class="field-error" id="reHouseholdError">Must be exactly 5 digits.</span>
+                <small id="reHouseholdHint" style="display:block;font-size:11.5px;color:var(--slate-500);margin-top:4px;">New 5-digit number creates a new household and sets this citizen as Head automatically.</small>
+              </div>
+              <div class="field">
+                <label>Purok / Zone *</label>
+                <select id="reAddress">
+                  <option>Purok 1</option>
+                  <option>Purok 2</option>
+                  <option>Purok 3</option>
+                  <option>Purok 4</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Household Head</label>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:500;padding-top:8px;">
+                  <input type="checkbox" id="reHouseholdHead" style="width:auto;"> Head of Household
+                </label>
+              </div>
+              <div class="field"><label>Household Members Count *</label><input type="number" id="reHouseholdMembers" min="1" max="25" value="1"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HOUSEHOLDS REGISTRY -->
+      <section class="page" id="page-households">
+        <div class="page-head">
+          <div>
+            <h2>Households Registry</h2>
+            <p>Consolidated household directory grouped by Household Number across Puroks 1–4.</p>
+          </div>
+          <div class="page-actions">
+          <button type="button" class="btn btn-gold" id="hhNewHouseholdBtn"><i data-lucide="home-plus"></i> Register New Household</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="hhSearch" placeholder="Search by Household No. (HH-xxxxx) or Household Head...">
+            <select id="hhPurokFilter">
+              <option value="">All Puroks</option>
+              <option value="Purok 1">Purok 1</option>
+              <option value="Purok 2">Purok 2</option>
+              <option value="Purok 3">Purok 3</option>
+              <option value="Purok 4">Purok 4</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort-key="household_no">Household No.</th>
+                  <th data-sort-key="headName">Household Head</th>
+                  <th data-sort-key="purok">Purok / Address</th>
+                  <th data-sort-key="members">Registered Members</th>
+                  <th data-sort-key="voters">Registered Voters</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="householdsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="householdsRangeLabel"></span>
+            <div class="pg-btns" id="householdsPgBtns"></div>
+          </div>
+        </div>
+      </section>
+
+<!-- 4. CERTIFICATE REQUESTS -->
+      <section class="page" id="page-certificates">
+        <div class="page-head">
+          <div>
+            <h2>Certificate Requests &amp; Issuance Queue</h2>
+            <p>Review, approve, or reject both Walk-In and remote Citizen Portal document requests.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="newCertRequestBtn"><i data-lucide="file-plus"></i> Walk-In / New Certificate</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="crSearch" placeholder="Search by resident name, Request ID, or Control No...">
+            <select id="crSourceFilter">
+              <option value="">All Sources</option>
+              <option value="Citizen Portal">Citizen Portal (Online)</option>
+              <option value="Walk-In">Walk-In</option>
+            </select>
+            <select id="crTypeFilter">
+              <option value="">All Document Types</option>
+              <option>Barangay Clearance</option>
+              <option>Certificate of Residency</option>
+              <option>Certificate of Indigency</option>
+              <option>Business Clearance</option>
+              <option>Certificate of Good Moral Character</option>
+              <option>Certificate of No Objection</option>
+            </select>
+            <select id="crStatusFilter">
+              <option value="">All Status</option>
+              <option>Pending</option>
+              <option>Approved</option>
+              <option>Ready for Pickup</option>
+              <option>Released</option>
+              <option>Rejected</option>
+              <option>Draft</option>
+            </select>
+          </div>
+
+          <div id="certBulkBar" style="display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin:0 16px 12px;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;">
+            <span id="certSelectedCount" style="font-size:13px;font-weight:600;color:#991b1b;">0 certificates selected</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="certClearSelBtn">Clear Selection</button>
+              <button type="button" class="btn btn-sm" id="certBulkDeleteBtn" style="background:#dc2626;color:#fff;border:none;">
+                <i data-lucide="trash-2"></i> Delete Selected
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;"><input type="checkbox" id="certSelectAll" title="Select all on page" aria-label="Select all on page"></th>
+                  <th data-sort-key="request_code">Request / Control ID</th>
+                  <th data-sort-key="resident_name">Resident</th>
+                  <th data-sort-key="cert_type">Certificate Type</th>
+                  <th data-sort-key="request_source">Source</th>
+                  <th data-sort-key="date_requested">Date Requested</th>
+                  <th data-sort-key="release_date">Date Released</th>
+                  <th data-sort-key="status">Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="certRequestsTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="certRequestsRangeLabel"></span>
+            <div class="pg-btns" id="certRequestsPgBtns"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. CERTIFICATE GENERATOR -->
+      <section class="page" id="page-cert-generation">
+        <div class="page-head">
+          <div>
+            <h2>Official Certificate Generator</h2>
+            <p>Search any registered resident to auto-fill their details and generate a printable official certificate.</p>
+          </div>
+        </div>
+
+        <div class="cert-layout">
+          <div class="panel">
+            <div class="panel-head"><h3>1. Resident &amp; Document Type</h3></div>
+            <div class="field" style="position:relative;">
+              <label>Resident Full Name</label>
+              <input id="cgName" placeholder="Type resident name..." autocomplete="off">
+              <div class="autocomplete-list" id="cgSuggestions"></div>
+            </div>
+            <div class="verify-msg" id="cgVerifyMsg"></div>
+            <div class="field"><label>Address</label><input id="cgAddress" readonly placeholder="Auto-filled"></div>
+            <div class="field"><label>Civil Status</label><input id="cgCivil" readonly placeholder="Auto-filled"></div>
+
+            <label style="display:block;font-size:12.5px;font-weight:600;color:var(--slate-700);margin:14px 0 8px;">Certificate Type</label>
+            <div class="radio-opt sel" data-cert="Barangay Clearance">Barangay Clearance</div>
+            <div class="radio-opt" data-cert="Certificate of Residency">Certificate of Residency</div>
+            <div class="radio-opt" data-cert="Certificate of Indigency">Certificate of Indigency</div>
+            <div class="radio-opt" data-cert="Business Clearance">Business Clearance</div>
+            <div class="radio-opt" data-cert="Certificate of Good Moral Character">Certificate of Good Moral Character</div>
+            <div class="radio-opt" data-cert="Certificate of No Objection">Certificate of No Objection</div>
+          </div>
+
+          <div class="cert-paper" id="cgPreview">
+            <div class="cert-paper-border">
+              <div class="cert-header">
+                <div class="cert-seals-row" style="display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px;">
+                  <img src="assets/img/ph-seal.png" alt="Republic of the Philippines Coat of Arms" width="54" height="54" class="cert-seal-img ph-coa" style="width:54px;height:54px;object-fit:contain;">
+                  <img src="assets/img/dasma-seal.png" alt="City of Dasmariñas Seal" width="52" height="52" class="cert-seal-img" style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+                  <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc 1 Logo" width="52" height="52" class="cert-seal-img" style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+                </div>
+                <div class="cert-header-text">
+                  <small class="cert-rep">Republic of the Philippines</small>
+                  <small class="cert-loc">Province of Cavite &middot; City of Dasmariñas</small>
+                  <h2>Barangay Sampaloc I</h2>
+                  <small class="cert-office">Office of the Punong Barangay</small>
+                </div>
+              </div>
+              <div class="cert-doc-title" id="cgCertTitle">Barangay Clearance</div>
+              <div class="cert-body" id="cgCertBody"></div>
+              <div class="cert-footer-grid">
+                <div class="cert-control">
+                  <div id="cgControlPreview">Control No.: BSI-2026-NEW</div>
+                  <div id="cgValidPreview">Valid Until: December 31, 2026</div>
+                </div>
+                <div class="cert-sig">
+                  <div class="cert-sig-line">Hon. Roberto Villamor</div>
+                  <span>Punong Barangay</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>2. Issuance Controls</h3></div>
+            <div class="field">
+              <label for="cgPurpose">Purpose *</label>
+              <input id="cgPurpose" maxlength="200" value="Employment requirement" required>
+              <span class="field-error" id="cgPurposeError"></span>
+            </div>
+            <div class="field">
+              <label for="cgReleaseDate">Release Date *</label>
+              <input type="date" id="cgReleaseDate" value="" required>
+              <span class="field-error" id="cgReleaseDateError"></span>
+            </div>
+            <div class="field">
+              <label for="cgValidUntil">Valid Until *</label>
+              <input type="date" id="cgValidUntil" value="2026-12-31" required>
+              <span class="field-error" id="cgValidUntilError"></span>
+            </div>
+            <div class="field">
+              <label for="cgCopies">Copies (1–10) *</label>
+              <input id="cgCopies" type="number" min="1" max="10" step="1" value="1" required>
+              <span class="field-error" id="cgCopiesError"></span>
+            </div>
+            <button type="button" class="btn btn-navy btn-block" style="margin-bottom:8px;" id="cgGenerateBtn"><i data-lucide="check-circle"></i> Issue &amp; Approve</button>
+            <button type="button" class="btn btn-outline btn-block" style="margin-bottom:8px;" id="cgSaveDraftBtn"><i data-lucide="file"></i> Save as Draft</button>
+            <button type="button" class="btn btn-gold btn-block" id="cgPrintBtn"><i data-lucide="printer"></i> Print / Save PDF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. BLOTTER MANAGEMENT -->
+      <section class="page" id="page-blotter">
+        <div class="page-head">
+          <div>
+            <h2>Blotter &amp; Lupon Mediation Cases</h2>
+            <p>Manage walk-in incident reports and remote concerns submitted via the Citizen Portal.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="addBlotterBtn"><i data-lucide="plus"></i> Record Blotter Case</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:var(--amber-600);" id="blotterCountPending">0</div>
+            <div class="kpi-label">Pending Review</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:var(--navy-800);" id="blotterCountOngoing">0</div>
+            <div class="kpi-label">Ongoing Mediation</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:var(--emerald-600);" id="blotterCountResolved">0</div>
+            <div class="kpi-label">Amicably Resolved</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:var(--rose-600);" id="blotterCountEndorsed">0</div>
+            <div class="kpi-label">Endorsed to PNP</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="blotterSearch" placeholder="Search by Blotter No., complainant, respondent, or incident...">
+            <select id="blotterStatusFilter">
+              <option value="">All Status</option>
+              <option>Pending</option>
+              <option>Ongoing</option>
+              <option>Resolved</option>
+              <option>Endorsed to Police</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort-key="blotter_code">Blotter No.</th>
+                  <th data-sort-key="complainant">Complainant</th>
+                  <th data-sort-key="respondent">Respondent</th>
+                  <th data-sort-key="incident_type">Incident Type</th>
+                  <th data-sort-key="filing_source">Source</th>
+                  <th data-sort-key="date_filed">Date Filed</th>
+                  <th data-sort-key="status">Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="blotterTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="blotterRangeLabel"></span>
+            <div class="pg-btns" id="blotterPgBtns"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. ANNOUNCEMENTS / ADVISORIES (Expandable Table + Modal) -->
+      <section class="page" id="page-announcements">
+        <div class="page-head">
+          <div>
+            <h2>Barangay Advisories &amp; Announcements</h2>
+            <p>Click any advisory row to drop down its full details, or add a new advisory via popup.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-gold" id="openAddAdvisoryModalBtn">
+              <i data-lucide="plus"></i> Add Advisory
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="annSearchInput" placeholder="Search advisories by headline, category, or author...">
+            <select id="annCategoryFilter">
+              <option value="">All Categories</option>
+              <option value="Advisory">Advisory</option>
+              <option value="Health &amp; Safety">Health &amp; Safety</option>
+              <option value="Community Event">Community Event</option>
+              <option value="Public Notice">Public Notice</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:36px;"></th>
+                  <th>Headline / Title</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Posted By</th>
+                  <th>Date Posted</th>
+                  <th style="width:90px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminAnnouncementsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7B. ADVISORY EDIT SUB-PAGE -->
+      <section class="page" id="page-announcement-edit">
+        <div class="page-head">
+          <div>
+            <h2 id="aePageTitle">Edit Advisory</h2>
+            <p id="aeAdvisoryIdLabel">Advisory ID: —</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" id="aeCancelBtn"><i data-lucide="x"></i> Cancel</button>
+            <button type="button" class="btn btn-navy" id="aeSaveBtn"><i data-lucide="save"></i> Save to Database</button>
+          </div>
+        </div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <div class="panel-head"><h3>Advisory Content</h3></div>
+            <div class="field">
+              <label for="aeTitle">Headline / Title *</label>
+              <input id="aeTitle" maxlength="180" placeholder="e.g. Barangay Assembly &amp; Clean-Up Drive">
+            </div>
+            <div class="field">
+              <label for="aeContent">Announcement Details *</label>
+              <textarea id="aeContent" rows="6" placeholder="Write clear details including date, time, venue, and requirements..."></textarea>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head"><h3>Publishing &amp; Visibility</h3></div>
+            <div class="info-grid">
+              <div class="field">
+                <label for="aeCategory">Category *</label>
+                <select id="aeCategory">
+                  <option value="Advisory">Advisory</option>
+                  <option value="Health &amp; Safety">Health &amp; Safety</option>
+                  <option value="Community Event">Community Event</option>
+                  <option value="Public Notice">Public Notice</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="aePostedBy">Published By</label>
+                <input id="aePostedBy" readonly value="">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Priority Placement</label>
+                <label style="display:flex;align-items:center;gap:8px;font-weight:500;padding-top:6px;">
+                  <input type="checkbox" id="aePinned" style="width:auto;"> Pin this announcement to top of public feed
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. REPORTS & ANALYTICS -->
+      <section class="page" id="page-reports">
+        <div class="page-head">
+          <div>
+            <h2>Reports &amp; Demographic Analytics</h2>
+            <p>Population breakdown, certificate issuance trends, and blotter statistics.</p>
+          </div>
+          <div class="page-actions">
+            <select id="reportsPeriodFilter" style="padding:8px 12px;border:1px solid var(--slate-200);border-radius:8px;font-size:13px;">
+              <option value="all">All Time Records</option>
+              <option value="2026">Year 2026</option>
+            </select>
+            <button type="button" class="btn btn-outline" id="reportsExportExcelBtn"><i data-lucide="file-spreadsheet"></i> Export CSV</button>
+            <button type="button" class="btn btn-navy" id="reportsExportPdfBtn"><i data-lucide="printer"></i> Print Report</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-val" id="rpTotalRes">0</div><div class="kpi-label">Active Citizens</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="rpTotalHH">0</div><div class="kpi-label">Total Households</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="rpCerts" style="color:var(--emerald-600);">0</div><div class="kpi-label">Certificates Processed</div></div>
+          <div class="kpi-card"><div class="kpi-val" id="rpCases" style="color:var(--rose-600);">0</div><div class="kpi-label">Active Blotter Cases</div></div>
+        </div>
+
+        <div class="grid-even">
+          <div class="panel">
+            <div class="panel-head"><h3>Population by Age Bracket</h3></div>
+            <div class="chart-wrap"><canvas id="ageChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Certificates by Document Type</h3></div>
+            <div class="chart-wrap"><canvas id="certTypeChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="panel"><div class="panel-head"><h3>Gender Distribution</h3></div><p id="rpGender" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;"></p></div>
+          <div class="panel"><div class="panel-head"><h3>Blotter Case Breakdown</h3></div><p id="rpBlotter" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;"></p></div>
+          <div class="panel"><div class="panel-head"><h3>Households per Purok</h3></div><p id="rpHouseholds" style="font-size:13.5px;color:var(--slate-600);line-height:1.9;"></p></div>
+        </div>
+      </section>
+
+      <!-- 9. USER MANAGEMENT -->
+      <section class="page" id="page-users">
+        <div class="page-head">
+          <div>
+            <h2>Staff &amp; Officials Account Management</h2>
+            <p>Manage Barangay Official and Secretariat login credentials.</p>
+          </div>
+          <button type="button" class="btn btn-gold" id="addUserBtn"><i data-lucide="user-plus"></i> Create Staff Account</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <input id="userSearch" placeholder="Search by name, username, or user ID...">
+            <select id="userRoleFilter">
+              <option value="">All Roles</option>
+              <option>Administrator</option>
+              <option>Punong Barangay</option>
+              <option>Secretary</option>
+              <option>Treasurer</option>
+              <option>Kagawad</option>
+              <option>Staff</option>
+            </select>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort-key="user_code">User ID</th>
+                  <th data-sort-key="full_name">Full Name</th>
+                  <th data-sort-key="username">Username</th>
+                  <th data-sort-key="position">Position</th>
+                  <th data-sort-key="role">Role</th>
+                  <th data-sort-key="status">Status</th>
+                  <th data-sort-key="last_login">Last Login</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. ACTIVITY LOGS -->
+      <section class="page" id="page-logs">
+        <div class="page-head">
+          <div>
+            <h2>System &amp; Citizen Activity Audit Trail</h2>
+            <p>Chronological record of actions performed across both Admin and Citizen Portals.</p>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort-key="created_at">Timestamp</th>
+                  <th data-sort-key="actor_name">Actor</th>
+                  <th data-sort-key="actor_role">Role</th>
+                  <th data-sort-key="title">Action &amp; Details</th>
+                  <th data-sort-key="module">Module</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="page-head">
+          <div>
+            <h2>Account Settings &amp; Security</h2>
+            <p>Update your personal staff profile, login password, or Multi-Factor Authentication.</p>
+          </div>
+        </div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <div class="panel-head"><h3>Staff Profile Information</h3></div>
+            <div class="name-split-grid">
+              <div class="field"><label>First Name *</label><input id="stFirstName" maxlength="60" value=""></div>
+              <div class="field"><label>M.I. (Opt.)</label><input id="stMiddleInitial" maxlength="3" value=""></div>
+              <div class="field"><label>Last Name *</label><input id="stLastName" maxlength="60" value=""></div>
+            </div>
+            <div class="field">
+              <label for="stPosition">Official Position *</label>
+              <select id="stPosition">
+                <option value="Barangay Captain / Punong Barangay" >Barangay Captain / Punong Barangay</option>
+                <option value="Barangay Secretary" >Barangay Secretary</option>
+                <option value="Barangay Treasurer" >Barangay Treasurer</option>
+                <option value="Barangay Kagawad" >Barangay Kagawad</option>
+                <option value="SK Chairperson" >SK Chairperson</option>
+                <option value="Barangay Clerk" >Barangay Clerk</option>
+                <option value="Administrative Staff" >Administrative Staff</option>
+                <option value="IT Administrator" >IT Administrator</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="stContact">Contact Number (Opt.)</label>
+              <div class="ph-mobile-wrap">
+                <span class="ph-mobile-prefix">+63</span>
+                <input type="tel" id="stContact" inputmode="numeric" pattern="9\d{9}" maxlength="16" placeholder="9171234567" value="">
+              </div>
+              <span class="field-error"></span>
+            </div>
+            <div class="field"><label>Email Address *</label><input type="email" id="stEmail" maxlength="120" value=""></div>
+            <button type="button" class="btn btn-navy" id="saveProfileBtn"><i data-lucide="save"></i> Save Profile</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="panel">
+              <div class="panel-head"><h3>Change Password</h3></div>
+              <div class="field"><label>Current Password</label><input type="password" id="stCurrentPass" placeholder="Enter current password"></div>
+              <div class="field"><label>New Password</label><input type="password" id="stNewPass" placeholder="Min 6 characters"></div>
+              <div class="field"><label>Confirm New Password</label><input type="password" id="stConfirmPass" placeholder="Re-enter new password"></div>
+              <button type="button" class="btn btn-navy" id="saveSecurityBtn"><i data-lucide="key-round"></i> Update Password</button>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Multi-Factor Authentication (MFA)</h3>
+                <span class="badge neutral">Disabled</span>
+              </div>
+              <p style="font-size:13.5px;color:var(--slate-600);line-height:1.6;margin:0 0 14px;">
+                Protect your staff account with a 6-digit Email OTP, Authenticator App (TOTP), or both during sign-in.
+              </p>
+              <button type="button" class="btn btn-gold" id="openMfaSubpageBtn"><i data-lucide="shield-check"></i> Configure MFA Settings</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11B. MFA SETTINGS SUB-VIEW -->
+      <section class="page" id="page-mfa-settings">
+        <div class="page-head">
+          <div>
+            <h2>Multi-Factor Authentication (MFA)</h2>
+            <p>Account Settings &rsaquo; Configure two-step sign-in verification via Email OTP or Authenticator App.</p>
+          </div>
+          <div class="page-actions">
+            <span class="badge neutral">Disabled</span>
+            <button type="button" class="btn btn-outline" id="backToSettingsBtn"><i data-lucide="arrow-left"></i> Back to Settings</button>
+          </div>
+        </div>
+
+        <div id="mfaFlashBanner" class="mfa-banner ok" style="display:none;"><i data-lucide="check-circle-2"></i><span id="mfaFlashText"></span></div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>1. Verification Method &amp; Email</h3>
+              <span class="badge neutral">
+                App Linked: No
+              </span>
+            </div>
+
+            <form method="POST" action="admin.html?page=mfa-settings">
+              <input type="hidden" name="mfa_action" value="save_mfa">
+
+              <div class="field">
+                <label for="mfaEmail">MFA Email Address (for Email OTP) *</label>
+                <input type="email" id="mfaEmail" name="email" maxlength="120" value="" placeholder="staff@barangay-sampaloc.gov.ph">
+              </div>
+
+              <div class="field">
+                <label for="mfaContact">MFA Mobile Number (for SMS OTP)</label>
+                <div class="ph-mobile-wrap">
+                  <span class="ph-mobile-prefix">+63</span>
+                  <input type="tel" id="mfaContact" name="contact" inputmode="numeric" pattern="9\d{9}" maxlength="16" placeholder="9171234567" value="">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mfaMethodSelect">Sign-In Verification Mode</label>
+                <select id="mfaMethodSelect" name="mfa_method">
+                  <option value="none" >None (Password Only)</option>
+                  <option value="sms" >SMS OTP (6-Digit Code via SMS)</option>
+                  <option value="email" >Email OTP (6-Digit Code via Email)</option>
+                  <option value="totp" >Authenticator App (TOTP)</option>
+                  <option value="both" >Both (Email OTP + Authenticator App)</option>
+                </select>
+              </div>
+
+              <p class="mfa-note">
+                Link and verify your authenticator app on the right before selecting <strong>Authenticator App (TOTP)</strong> or <strong>Both</strong>.
+              </p>
+
+              <button type="submit" class="btn btn-navy"><i data-lucide="save"></i> Save MFA Preferences</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>2. Authenticator App Setup (TOTP)</h3>
+              <span class="badge gold">Google / MS Authenticator</span>
+            </div>
+
+            <p class="mfa-note">
+              Scan the QR code with Google Authenticator, Microsoft Authenticator, or Authy, then enter the live 6-digit code to bind it to your account.
+            </p>
+
+            <div class="mfa-qr-row">
+              <img src="" alt="Authenticator QR Code">
+              <div class="mfa-secret-wrap">
+                <div class="mfa-secret-label">Manual Setup Key</div>
+                <code class="mfa-secret-code"></code>
+                <div class="gw-modal-actions" style="justify-content:flex-start;margin-top:10px;">
+                  <a href="admin.html?page=mfa-settings&new_secret=1" class="btn btn-outline btn-sm"><i data-lucide="refresh-cw"></i> Generate New QR Code</a>
+                </div>
+              </div>
+            </div>
+
+            <form method="POST" action="admin.html?page=mfa-settings" autocomplete="off">
+              <input type="hidden" name="mfa_action" value="confirm_totp">
+              <div class="field">
+                <label for="totp_confirm_code">Confirm 6-Digit Authenticator Code *</label>
+                <input type="text" id="totp_confirm_code" name="totp_confirm_code" class="mfa-otp-input" inputmode="numeric" pattern="\d{6}" maxlength="6" placeholder="000000" required>
+              </div>
+              <button type="submit" class="btn btn-gold"><i data-lucide="shield-check"></i> Verify &amp; Link Authenticator App</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- Add Advisory Popup Modal -->
+<div class="gw-modal-backdrop" id="addAdvisoryModal" aria-hidden="true">
+  <div class="gw-modal-card">
+    <div class="gw-modal-head">
+      <h3>Publish New Advisory</h3>
+      <button type="button" class="btn btn-outline btn-sm" id="closeAdvisoryModalBtn" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="annTitleInput">Headline / Title *</label>
+      <input id="annTitleInput" maxlength="180" placeholder="e.g. Barangay Assembly &amp; Clean-Up Drive">
+    </div>
+    <div class="field">
+      <label for="annCategoryInput">Category</label>
+      <select id="annCategoryInput">
+        <option>Advisory</option>
+        <option>Health &amp; Safety</option>
+        <option>Community Event</option>
+        <option>Public Notice</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="annContentInput">Announcement Details *</label>
+      <textarea id="annContentInput" rows="4" placeholder="Write clear details including date, time, venue, and requirements..."></textarea>
+    </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:8px;font-weight:500;">
+        <input type="checkbox" id="annPinnedInput" style="width:auto;"> Pin this announcement to top
+      </label>
+    </div>
+
+    <div class="gw-modal-actions">
+      <button type="button" class="btn btn-outline" id="cancelAdvisoryModalBtn">Cancel</button>
+      <button type="button" class="btn btn-navy" id="publishAnnBtn"><i data-lucide="send"></i> Publish to Portal</button>
+    </div>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-bridge.js"></script>
+  <script src="assets/js/validators.js?v=6"></script>
+<script src="assets/js/admin.js?v=12"></script>
+<script src="assets/js/admin-advisories-table.js?v=2"></script>
+<script src="assets/js/admin-mfa.js?v=2"></script>
+<script src="assets/js/purok-chart-theme.js?v=1"></script>
+</body>
+</html>

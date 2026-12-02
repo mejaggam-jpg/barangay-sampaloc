@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Signing Out...</title>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role') || 'all';
+    if (role === 'staff') {
+      localStorage.removeItem('bsi_staff_user');
+      localStorage.removeItem('bsi_pending_mfa_user');
+    } else if (role === 'citizen') {
+      localStorage.removeItem('bsi_citizen_user');
+    } else {
+      localStorage.removeItem('bsi_staff_user');
+      localStorage.removeItem('bsi_citizen_user');
+      localStorage.removeItem('bsi_pending_mfa_user');
+    }
+    window.location.replace('index.html');
+  </script>
+</body>
+</html>

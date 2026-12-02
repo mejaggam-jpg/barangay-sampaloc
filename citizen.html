@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citizen e-Services Portal — Barangay Sampaloc I</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/civic-theme.css?v=6">
+</head>
+<body>
+
+<div class="shell">
+  <aside class="sidebar" id="citSidebar">
+    <div class="sb-brand">
+      <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc I Seal" class="sb-brand-logo">
+      <div class="sb-brand-text">
+        <b>Barangay Sampaloc I</b>
+        <span>Citizen e-Services Portal</span>
+      </div>
+    </div>
+
+    <div class="sb-section-label">Resident Services</div>
+    <div class="nav-item active" data-cit-page="overview">
+      <div class="nav-item-left"><i data-lucide="layout-dashboard"></i><span>Home &amp; Advisories</span></div>
+    </div>
+    <div class="nav-item" data-cit-page="request-cert">
+      <div class="nav-item-left"><i data-lucide="file-plus-2"></i><span>Request Certificate</span></div>
+    </div>
+    <div class="nav-item" data-cit-page="my-certs">
+      <div class="nav-item-left"><i data-lucide="file-check-2"></i><span>My Certificates</span></div>
+      <span class="nav-pill gold" id="navCitCertBadge" style="display:none;">0</span>
+    </div>
+    <div class="nav-item" data-cit-page="blotter">
+      <div class="nav-item-left"><i data-lucide="shield-alert"></i><span>Report Incident / Blotter</span></div>
+    </div>
+    <div class="nav-item" data-cit-page="household">
+      <div class="nav-item-left"><i data-lucide="home"></i><span>Household &amp; Profile</span></div>
+    </div>
+
+    <div class="sb-footer">
+      <a href="logout.html?role=citizen" class="nav-item">
+        <div class="nav-item-left"><i data-lucide="log-out"></i><span>Sign Out</span></div>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" id="citMobileMenu"><i data-lucide="menu"></i></button>
+        <div>
+          <strong style="font-size:14px;color:var(--slate-900);">Resident Self-Service Portal</strong>
+          <span style="display:block;font-size:11.5px;color:var(--slate-500);">Connected live to Barangay Sampaloc I Secretariat</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip" data-cit-page="household">
+          <div class="avatar" id="topCitAvatar">--</div>
+          <div class="user-chip-info">
+            <b id="topCitName"></b>
+            <span id="topCitCode"> &middot; </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- PAGE 1: OVERVIEW & ADVISORIES -->
+      <section class="page active" id="cit-page-overview">
+        <div class="page-head">
+          <div>
+            <h2 id="citWelcomeTitle">Welcome back, </h2>
+            <p>Request official barangay documents, track approvals, or submit community concerns remotely.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" class="btn btn-outline" data-cit-page="blotter"><i data-lucide="alert-circle"></i> File Concern</button>
+            <button type="button" class="btn btn-gold" data-cit-page="request-cert"><i data-lucide="file-plus"></i> Request Certificate</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:stretch;">
+          <!-- Digital e-ID Card -->
+          <div class="eid-card">
+            <div class="eid-top">
+              <div>
+                <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:#bbf7d0;">Republic of the Philippines &middot; City of Dasmariñas</div>
+                <div style="font-size:15px;font-weight:800;color:var(--gold-400);">BARANGAY SAMPALOC I RESIDENT e-ID</div>
+              </div>
+              <span class="badge success" id="eidStatusBadge">Active</span>
+            </div>
+            <div class="eid-main">
+              <div class="eid-avatar" id="eidAvatar">MS</div>
+              <div>
+                <div style="font-size:20px;font-weight:800;" id="eidName"></div>
+                <div style="font-size:13px;color:#cbd5e1;" id="eidAddress">, Barangay Sampaloc I</div>
+                <div style="font-size:12px;color:var(--gold-400);margin-top:3px;" id="eidOccupation">Registered Resident</div>
+              </div>
+            </div>
+            <div class="eid-grid">
+              <div><span>Resident ID</span><b id="eidCode"></b></div>
+              <div><span>Household No.</span><b id="eidHousehold"></b></div>
+              <div><span>Voter Status</span><b id="eidVoter">Registered Voter</b></div>
+            </div>
+          </div>
+
+          <!-- Quick Status Summary -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <div class="kpi-card clickable" data-cit-page="my-certs">
+              <div class="kpi-top"><div class="kpi-icon" style="background:var(--amber-100);color:var(--amber-600);"><i data-lucide="clock"></i></div></div>
+              <div class="kpi-val" id="citStatPending">0</div>
+              <div class="kpi-label">Pending Requests</div>
+            </div>
+            <div class="kpi-card clickable" data-cit-page="my-certs">
+              <div class="kpi-top"><div class="kpi-icon" style="background:var(--emerald-100);color:var(--emerald-600);"><i data-lucide="check-circle-2"></i></div></div>
+              <div class="kpi-val" id="citStatApproved">0</div>
+              <div class="kpi-label">Approved / Ready</div>
+            </div>
+            <div class="kpi-card clickable" data-cit-page="household">
+              <div class="kpi-top"><div class="kpi-icon" style="background:var(--navy-100);color:var(--navy-800);"><i data-lucide="users"></i></div></div>
+              <div class="kpi-val" id="citStatFamily">0</div>
+              <div class="kpi-label">Household Members</div>
+            </div>
+            <div class="kpi-card clickable" data-cit-page="blotter">
+              <div class="kpi-top"><div class="kpi-icon" style="background:var(--rose-100);color:var(--rose-600);"><i data-lucide="shield"></i></div></div>
+              <div class="kpi-val" id="citStatBlotters">0</div>
+              <div class="kpi-label">Filed Blotter Reports</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="table-card">
+            <div style="padding:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--slate-100);">
+              <h3 style="font-size:15px;color:var(--slate-900);">Recent Certificate Requests</h3>
+              <button type="button" class="btn btn-outline btn-sm" data-cit-page="my-certs">View All →</button>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Request ID</th><th>Document</th><th>Date</th><th>Status</th></tr></thead>
+                <tbody id="citOverviewCertBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Barangay Advisories &amp; Announcements</h3>
+              <span class="badge info">Live</span>
+            </div>
+            <div id="citAnnouncementsFeed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: REQUEST CERTIFICATE WIZARD -->
+      <section class="page" id="cit-page-request-cert">
+        <div class="page-head">
+          <div>
+            <h2>Request a Barangay Certificate</h2>
+            <p>Select your document type, state your purpose, and preview your official certificate before submitting.</p>
+          </div>
+        </div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <h3 style="font-size:15.5px;margin-bottom:14px;color:var(--slate-900);">1. Choose Document &amp; Purpose</h3>
+            <div id="citCertOptions">
+              <div class="radio-opt sel" data-cert-type="Barangay Clearance"><i data-lucide="file-check"></i> Barangay Clearance</div>
+              <div class="radio-opt" data-cert-type="Certificate of Residency"><i data-lucide="home"></i> Certificate of Residency</div>
+              <div class="radio-opt" data-cert-type="Certificate of Indigency"><i data-lucide="heart-handshake"></i> Certificate of Indigency</div>
+              <div class="radio-opt" data-cert-type="Business Clearance"><i data-lucide="briefcase"></i> Business Clearance</div>
+              <div class="radio-opt" data-cert-type="Certificate of Good Moral Character"><i data-lucide="award"></i> Certificate of Good Moral Character</div>
+              <div class="radio-opt" data-cert-type="Certificate of No Objection"><i data-lucide="check-square"></i> Certificate of No Objection</div>
+            </div>
+
+            <div class="field" style="margin-top:16px;">
+              <label>Purpose of Request *</label>
+              <input type="text" id="citReqPurpose" maxlength="200" value="Employment requirement" placeholder="e.g. Employment, Scholarship, Medical Assistance, Bank Account">
+            </div>
+            <div class="field">
+              <label for="citReqValidUntil">Valid Until *</label>
+              <input type="date" id="citReqValidUntil" required>
+            </div>
+            <div class="field">
+              <label for="citReqCopies">Number of Copies</label>
+              <select id="citReqCopies">
+                <option value="1">1 Copy</option>
+                <option value="2">2 Copies</option>
+                <option value="3">3 Copies</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-navy btn-block" id="citSubmitCertBtn">
+              <i data-lucide="send"></i> Submit Online Certificate Request
+            </button>
+          </div>
+
+          <div class="cert-paper">
+            <div class="cert-paper-border">
+              <div class="cert-header">
+                <div class="cert-seals-row" style="display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px;">
+                  <img src="assets/img/ph-seal.png" alt="Republic of the Philippines Coat of Arms" width="54" height="54" class="cert-seal-img ph-coa" style="width:54px;height:54px;object-fit:contain;">
+                  <img src="assets/img/dasma-seal.png" alt="City of Dasmariñas Seal" width="52" height="52" class="cert-seal-img" style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+                  <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc 1 Logo" width="52" height="52" class="cert-seal-img" style="width:52px;height:52px;border-radius:50%;object-fit:cover;">
+                </div>
+                <div class="cert-header-text">
+                  <small class="cert-rep">Republic of the Philippines</small>
+                  <small class="cert-loc">Province of Cavite &middot; City of Dasmariñas</small>
+                  <h2>Barangay Sampaloc I</h2>
+                  <small class="cert-office">Office of the Punong Barangay</small>
+                </div>
+              </div>
+              <div class="cert-doc-title" id="citPreviewTitle">Barangay Clearance</div>
+              <div class="cert-body" id="citPreviewBody"></div>
+              <div class="cert-footer-grid">
+                <div class="cert-control">
+                  <div>Draft Preview</div>
+                  <div id="citValidPreview">Valid Until: —</div>
+                  <div>Source: Citizen e-Services Portal</div>
+                </div>
+                <div class="cert-sig">
+                  <div class="cert-sig-line">Hon. Roberto Villamor</div>
+                  <span>Punong Barangay</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: MY CERTIFICATES & TRACKING -->
+      <section class="page" id="cit-page-my-certs">
+        <div class="page-head">
+          <div>
+            <h2>My Certificate Requests</h2>
+            <p>Track approval status, read secretariat remarks, and print your digital claim slip.</p>
+          </div>
+          <button type="button" class="btn btn-gold" data-cit-page="request-cert"><i data-lucide="plus"></i> New Request</button>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Request ID</th>
+                  <th>Control No.</th>
+                  <th>Certificate Type</th>
+                  <th>Purpose</th>
+                  <th>Date Requested</th>
+                  <th>Status</th>
+                  <th>Secretariat Remarks</th>
+                  <th>Claim Slip</th>
+                </tr>
+              </thead>
+              <tbody id="citAllCertsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: REPORT INCIDENT / BLOTTER -->
+      <section class="page" id="cit-page-blotter">
+        <div class="page-head">
+          <div>
+            <h2>Online Blotter &amp; Incident Reporting</h2>
+            <p>Submit a peace &amp; order concern, neighbor mediation request, or community incident report directly to Barangay Officials.</p>
+          </div>
+        </div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <h3 style="font-size:15.5px;margin-bottom:14px;color:var(--slate-900);">File a New Concern</h3>
+            <div class="field">
+              <label>Incident Category *</label>
+              <select id="citBltType">
+                <option value="Noise Complaint">Noise Complaint / Late-Night Disturbance</option>
+                <option value="Neighbor / Property Dispute">Neighbor / Property Boundary Dispute</option>
+                <option value="Streetlight / Public Safety Hazard">Streetlight / Public Safety Hazard</option>
+                <option value="Traffic / Illegal Parking">Traffic / Illegal Parking Obstruction</option>
+                <option value="Theft / Lost Property">Theft / Lost Property Report</option>
+                <option value="Mediation Request">Lupon Tagapamayapa Mediation Request</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Person / Party Involved (Respondent)</label>
+              <input type="text" id="citBltRespondent" maxlength="120" placeholder="Name or description (leave blank if unknown)">
+            </div>
+            <div class="field">
+              <label>Exact Location in Barangay Sampaloc I *</label>
+              <input type="text" id="citBltLocation" maxlength="150" value=", Sampaloc I">
+            </div>
+            <div class="field">
+              <label>Detailed Narrative / Description *</label>
+              <textarea id="citBltNarrative" rows="4" maxlength="1500" placeholder="Describe what happened, when it occurred, and any helpful details (min 15 characters)..."></textarea>
+            </div>
+            <button type="button" class="btn btn-navy btn-block" id="citSubmitBlotterBtn">
+              <i data-lucide="shield-alert"></i> Submit Report to Barangay Desk
+            </button>
+          </div>
+
+          <div class="table-card">
+            <div style="padding:16px;border-bottom:1px solid var(--slate-100);">
+              <h3 style="font-size:15px;color:var(--slate-900);">My Submitted Reports &amp; Case Updates</h3>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Blotter No.</th><th>Category</th><th>Date</th><th>Status</th><th>Barangay Action / Notes</th></tr></thead>
+                <tbody id="citBlotterBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: HOUSEHOLD & PROFILE -->
+      <section class="page" id="cit-page-household">
+        <div class="page-head">
+          <div>
+            <h2>My Household &amp; Resident Profile</h2>
+            <p>View registered family members under Household <b id="hhHeaderCode"></b> and keep your contact info synced with the Barangay.</p>
+          </div>
+        </div>
+
+        <div class="grid-even" style="align-items:start;">
+          <div class="panel">
+            <h3 style="font-size:15.5px;margin-bottom:14px;color:var(--slate-900);">Update My Contact &amp; Portal Security</h3>
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--slate-100);">
+              <div class="avatar lg" id="citProfAvatar" style="overflow:hidden;padding:0;flex-shrink:0;">--</div>
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--slate-900);">Profile Photo</div>
+                <div style="font-size:12px;color:var(--slate-500);margin-bottom:8px;">JPG, PNG, or WEBP · Max 2 MB</div>
+                <input type="file" id="citAvatarInput" accept="image/jpeg,image/png,image/webp" style="display:none;">
+                <button type="button" class="btn btn-outline btn-sm" id="citChangeAvatarBtn">
+                  <i data-lucide="camera"></i> Change Photo
+                </button>
+              </div>
+            </div>
+            <div class="info-grid" style="margin-bottom:16px;">
+              <div class="info-item"><p class="lbl">Full Name</p><p class="val" id="profFullName"></p></div>
+              <div class="info-item"><p class="lbl">Resident ID</p><p class="val" id="profCode"></p></div>
+              <div class="info-item"><p class="lbl">Date of Birth</p><p class="val" id="profDob">—</p></div>
+              <div class="info-item"><p class="lbl">Address / Purok</p><p class="val" id="profAddress">, Sampaloc I</p></div>
+            </div>
+            <div class="info-grid" style="margin-bottom:16px;">
+              <div class="info-item"><p class="lbl">Household No.</p><p class="val" id="profHouseholdNo"></p></div>
+              <div class="info-item"><p class="lbl">Household Role</p><p class="val" id="profHouseholdRole">Household Member</p></div>
+            </div>
+            <div class="field">
+              <label for="profContact">Mobile Number *</label>
+              <div class="ph-mobile-wrap">
+                <span class="ph-mobile-prefix">+63</span>
+                <input type="tel" id="profContact" inputmode="numeric" pattern="9\d{9}" maxlength="16" placeholder="9171234567" required value="">
+              </div>
+              <span class="field-error"></span>
+            </div>
+            <div class="field">
+              <label>Email Address *</label>
+              <input type="email" id="profEmail" maxlength="120" placeholder="you@email.com" value="">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="field">
+                <label>Civil Status *</label>
+                <select id="profCivil">
+                  <option >Single</option>
+                  <option >Married</option>
+                  <option >Widowed</option>
+                  <option >Separated</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Occupation (Optional)</label>
+                <input type="text" id="profOccupation" maxlength="100" value="">
+              </div>
+            </div>
+            <div class="field">
+              <label>Change Portal PIN / Password (Optional — leave blank to keep current)</label>
+              <input type="password" id="profNewPin" maxlength="32" placeholder="New 4–32 character PIN or password">
+            </div>
+            <button type="button" class="btn btn-navy" id="citSaveProfileBtn">
+              <i data-lucide="save"></i> Sync Changes to Barangay Records
+            </button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Registered Household Members</h3>
+                <span class="badge info" id="hhMemberCountBadge">0 Members</span>
+              </div>
+              <p style="font-size:12.5px;color:var(--slate-500);margin-bottom:14px;">All individuals linked to your household number in the Barangay Sampaloc I registry:</p>
+              <div id="citHouseholdList"></div>
+            </div>
+
+            <div class="panel" id="citPdfVaultPanel">
+              <div class="panel-head">
+                <h3>My PDF Vault (Valid IDs &amp; Records)</h3>
+                <span class="badge gold" id="citPdfCountBadge">0 PDFs</span>
+              </div>
+              <p style="font-size:12.5px;color:var(--slate-500);margin-bottom:14px;">Upload PDF copies of your valid IDs and supporting files so Barangay staff can cross-check them when you request or claim certificates.</p>
+
+              <form id="citUploadPdfForm" enctype="multipart/form-data" style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--slate-100);">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="field">
+                    <label for="citPdfCategory">Document Category *</label>
+                    <select id="citPdfCategory" name="doc_category">
+                      <option value="Valid ID">Valid ID</option>
+                      <option value="Proof of Residency">Proof of Residency</option>
+                      <option value="Indigency / Income Proof">Indigency / Income Proof</option>
+                      <option value="Business / Permit Supporting Doc">Business / Permit Supporting Doc</option>
+                      <option value="Other Supporting PDF">Other Supporting PDF</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="citPdfLabel">Document Title / ID Type *</label>
+                    <input type="text" id="citPdfLabel" name="doc_label" maxlength="120" placeholder="e.g. Philippine National ID (PhilSys)">
+                  </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                  <div class="field">
+                    <label for="citPdfIdNumber">ID / Reference No. (Optional)</label>
+                    <input type="text" id="citPdfIdNumber" name="id_number" maxlength="80" placeholder="e.g. 1234-5678-9012-3456">
+                  </div>
+                  <div class="field">
+                    <label for="citPdfExpiry">Expiry Date (Optional)</label>
+                    <input type="date" id="citPdfExpiry" name="expires_on">
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="citPdfFile">PDF File (Max 5 MB, .pdf only) *</label>
+                  <input type="file" id="citPdfFile" name="pdf_file" accept="application/pdf,.pdf" required>
+                  <span class="field-hint">Only valid PDF documents are accepted.</span>
+                </div>
+
+                <button type="submit" class="btn btn-navy" id="citUploadPdfBtn">
+                  <i data-lucide="upload"></i> Upload PDF to Vault
+                </button>
+              </form>
+
+              <div id="citPdfList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-bridge.js"></script>
+  <script src="assets/js/validators.js?v=6"></script>
+<script src="assets/js/citizen.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barangay Sampaloc I — City of Dasmariñas Official Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="assets/css/app.css?v=4">
+  <link rel="stylesheet" href="assets/css/civic-theme.css?v=7">
+</head>
+<body class="hub-body">
+
+<!-- Two-Tier Official Header: Brand Banner on Top + Navigation Bar Directly Below -->
+<header class="gw-header-wrap">
+  <div class="gw-nav">
+    <div class="gw-nav-inner">
+      <div class="gw-brand">
+        <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc I Seal" class="gw-brand-logo">
+        <div>
+          <span class="gw-rep-label">Republic of the Philippines &middot; Province of Cavite</span>
+          <b>Barangay Sampaloc I</b>
+          <span class="gw-brand-sub-green">City of Dasmariñas &middot; Official e-Governance Portal</span>
+        </div>
+      </div>
+
+      <div class="gw-header-seals">
+        <span class="gw-office-hours"><i data-lucide="clock"></i> Mon–Fri &middot; 8:00 AM – 5:00 PM</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-Navigation Bar Directly Below the Logo -->
+  <nav class="gw-subnav" aria-label="Primary Navigation">
+    <div class="gw-subnav-inner">
+      <div class="gw-subnav-links" role="tablist">
+        <button type="button" class="gw-subnav-link active" role="tab" aria-selected="true" data-section-tab="about">
+          <i data-lucide="landmark"></i><span>About</span>
+        </button>
+        <button type="button" class="gw-subnav-link" role="tab" aria-selected="false" data-section-tab="services">
+          <i data-lucide="briefcase"></i><span>e-Services</span>
+        </button>
+        <button type="button" class="gw-subnav-link" role="tab" aria-selected="false" data-section-tab="advisories">
+          <i data-lucide="megaphone"></i><span>Advisories</span>
+        </button>
+      </div>
+
+      <div class="gw-subnav-auth">
+        <button type="button" class="btn btn-sm gw-nav-btn-ghost gw-anim-btn" id="openSignInModalBtn">
+          <i data-lucide="log-in"></i> Sign In
+        </button>
+        <button type="button" class="btn btn-gold btn-sm gw-anim-btn" id="openSignUpModalBtn">
+          <i data-lucide="user-plus"></i> Sign Up
+        </button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- Hero Section -->
+<section class="gw-hero">
+  <div class="gw-hero-glow" aria-hidden="true"></div>
+  <div class="gw-hero-inner">
+    <div>
+      <span class="gw-pill anim-hero-1"><i data-lucide="shield-check"></i> Official Barangay e-Governance &amp; Civic Hub</span>
+      <h1 class="anim-hero-2">Welcome to Barangay Sampaloc I, Dasmariñas</h1>
+      <p class="lead anim-hero-3">
+        Serving Puroks 1 through 4 in the heart of the City of Dasmariñas, Cavite. Switch between <strong>About</strong>, <strong>e-Services</strong>, and <strong>Advisories</strong> above, or verify issued barangay documents online.
+      </p>
+
+      <div class="gw-metrics anim-hero-4">
+        <div class="gw-metric">
+          <b class="count-up" id="gwMetricResidents" data-target="23">0</b>
+          <span>Registered Citizens</span>
+        </div>
+        <div class="gw-metric">
+          <b class="count-up" id="gwMetricHouseholds" data-target="21">0</b>
+          <span>Active Households</span>
+        </div>
+        <div class="gw-metric">
+          <b class="count-up" id="gwMetricCerts" data-target="11">0</b>
+          <span>Certificates Issued</span>
+        </div>
+      </div>
+
+      <div class="gw-hero-cta anim-hero-5">
+        <button type="button" class="btn btn-gold gw-anim-btn" id="heroSignUpBtn">
+          <i data-lucide="user-plus"></i> Register as Resident
+        </button>
+        <button type="button" class="btn gw-nav-btn-ghost gw-anim-btn" id="heroSignInBtn">
+          <i data-lucide="log-in"></i> Sign In to Portal
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Card: Public Certificate Authenticity Verifier -->
+    <div class="gw-verifier anim-hero-card">
+      <h3><i data-lucide="badge-check" class="icon-gold"></i> Verify Official Certificate</h3>
+      <p>Enter a Control Number (e.g., <strong>BSI-2026-1042</strong>) or Request ID (<strong>CR-1042</strong>) to confirm document authenticity.</p>
+      <form id="publicVerifyForm" class="gw-verify-form">
+        <input type="text" id="verifyCodeInput" placeholder="BSI-2026-1042 or CR-1042" required>
+        <button type="submit" class="btn btn-gold gw-anim-btn"><i data-lucide="search"></i> Verify</button>
+      </form>
+      <div id="verifyResultBox" class="gw-verify-result"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Directional Swipe Stage: Only 1 Section Active at a Time, Swipes Left/Right by Tab Direction -->
+<main class="hub-wrap">
+  <div class="gw-swipe-stage" id="sectionSwipeStage">
+
+    <!-- 1. ABOUT SECTION (Hall & Officials Photo + 3 In-Depth Sub-Sections) -->
+    <section id="panel-about" class="gw-swipe-panel is-active" data-panel="about">
+      <div class="gw-about-showcase">
+        <div class="gw-about-photo-frame">
+          <img src="assets/img/sampaloc1-hall.jpg" alt="Barangay Sampaloc 1 Hall and Officials, City of Dasmariñas" class="gw-about-photo">
+          <span class="gw-about-photo-caption">Barangay Sampaloc 1 Hall &amp; Officials &middot; City of Dasmariñas, Cavite</span>
+        </div>
+
+        <div class="gw-about-copy">
+          <span class="badge success">Barangay Sampaloc I &middot; Dasmariñas City</span>
+          <h2>About Barangay Sampaloc I, City of Dasmariñas</h2>
+          <p>
+            Situated in the City of Dasmariñas, Province of Cavite, Barangay Sampaloc I is a vibrant residential and civic barangay uniting families, local enterprises, and community leaders across four core zones. Our barangay hall serves as the first point of public assistance, civil record keeping, and grassroots peacebuilding.
+          </p>
+          <div class="gw-about-actions">
+            <button type="button" class="btn btn-navy btn-sm gw-anim-btn" data-jump-tab="services">
+              Explore e-Services &rarr;
+            </button>
+            <button type="button" class="btn btn-outline btn-sm gw-anim-btn" data-jump-tab="advisories">
+              View Advisories
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 In-Depth Sub-Sections Inside About -->
+      <div class="gw-about-pillars">
+        <article class="gw-pillar-card gw-hover-card">
+          <div class="gw-pillar-head">
+            <span class="gw-pillar-num">01</span>
+            <span class="badge success">Heritage &amp; Identity</span>
+          </div>
+          <h3>Barangay Roots &amp; Civic Identity</h3>
+          <p>
+            Barangay Sampaloc I forms part of Dasmariñas's historic urban growth in Cavite, balancing neighborhood closeness with modern municipal services. Residents share strong civic pride in community clean-ups, bayanihan drives, and responsive local leadership.
+          </p>
+          <ul class="gw-pillar-list">
+            <li><strong>Location:</strong> City of Dasmariñas, Cavite</li>
+            <li><strong>Focus:</strong> Safe, inclusive, and orderly neighborhoods</li>
+          </ul>
+        </article>
+
+        <article class="gw-pillar-card gw-hover-card">
+          <div class="gw-pillar-head">
+            <span class="gw-pillar-num">02</span>
+            <span class="badge gold">Puroks 1–4</span>
+          </div>
+          <h3>Territorial Zones &amp; Household Registry</h3>
+          <p>
+            Community administration is organized into <strong>Purok 1, Purok 2, Purok 3, and Purok 4</strong>. Accurate household and resident records allow the barangay to coordinate health outreach, social assistance, disaster preparedness, and residency verification efficiently.
+          </p>
+          <ul class="gw-pillar-list">
+            <li><strong>Coverage:</strong> Puroks 1, 2, 3, and 4</li>
+            <li><strong>Records:</strong> Household heads, residents &amp; certifications</li>
+          </ul>
+        </article>
+
+        <article class="gw-pillar-card gw-hover-card">
+          <div class="gw-pillar-head">
+            <span class="gw-pillar-num">03</span>
+            <span class="badge info">Governance &amp; Service</span>
+          </div>
+          <h3>Council Leadership &amp; Frontline Mandate</h3>
+          <p>
+            Led by the Punong Barangay, Barangay Kagawads, Secretary, Treasurer, and Lupong Tagapamayapa, the barangay upholds transparent record management, fair mediation under Katarungang Pambarangay, and faster digital access to frontline documents.
+          </p>
+          <ul class="gw-pillar-list">
+            <li><strong>Office Hours:</strong> Monday–Friday, 8:00 AM – 5:00 PM</li>
+            <li><strong>Digital Access:</strong> Online registration &amp; certificate lookup</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. E-SERVICES SECTION -->
+    <section id="panel-services" class="gw-swipe-panel" data-panel="services">
+      <div class="hub-hero">
+        <div>
+          <h2>Frontline Barangay e-Services</h2>
+          <p>Request official certifications, track applications, or file community mediation reports online or at the Barangay Hall.</p>
+        </div>
+      </div>
+
+      <div class="gw-info-grid">
+        <article class="hub-advisory-card gw-hover-card">
+          <div>
+            <div class="hub-advisory-meta">
+              <span class="badge success">Barangay Profile</span>
+              <span class="hub-advisory-time">Puroks 1–4</span>
+            </div>
+            <h3 class="hub-advisory-title">Location &amp; Jurisdiction</h3>
+            <p class="hub-advisory-text">
+              Barangay Sampaloc I sits within the urban core of Dasmariñas, Cavite. Our secretariat maintains up-to-date household registries across Puroks 1, 2, 3, and 4 to streamline local welfare, disaster response, and civil documentation.
+            </p>
+          </div>
+          <div class="hub-advisory-foot">
+            <span>Barangay Hall &middot; Sampaloc I, Dasmariñas</span>
+            <span>Mon–Fri &middot; 8:00 AM – 5:00 PM</span>
+          </div>
+        </article>
+
+        <article class="hub-advisory-card gw-hover-card">
+          <div>
+            <div class="hub-advisory-meta">
+              <span class="badge gold">e-Services</span>
+              <span class="hub-advisory-time">24/7 Online Filing</span>
+            </div>
+            <h3 class="hub-advisory-title">Certifications &amp; Clearances</h3>
+            <p class="hub-advisory-text">
+              Registered residents can apply online for Barangay Clearance, Certificate of Residency, Certificate of Indigency, Business Clearance, Certificate of Good Moral Character, and Certificate of No Objection—and track approval status in real time.
+            </p>
+          </div>
+          <div class="hub-advisory-foot">
+            <span>Walk-In &amp; Citizen Portal</span>
+            <a href="#open-signin" class="gw-inline-link" data-open-auth="citizen-login">Sign in to request &rarr;</a>
+          </div>
+        </article>
+
+        <article class="hub-advisory-card gw-hover-card">
+          <div>
+            <div class="hub-advisory-meta">
+              <span class="badge info">Peace &amp; Order</span>
+              <span class="hub-advisory-time">Katarungang Pambarangay</span>
+            </div>
+            <h3 class="hub-advisory-title">Lupon Mediation &amp; Blotter Desk</h3>
+            <p class="hub-advisory-text">
+              Submit community safety reports, property or neighbor mediation requests, and incident logs directly to the Barangay Secretariat and Lupong Tagapamayapa for prompt, documented resolution.
+            </p>
+          </div>
+          <div class="hub-advisory-foot">
+            <span>Emergency &amp; Tanod Desk</span>
+            <span>Active 24 Hours</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. ADVISORIES SECTION -->
+    <section id="panel-advisories" class="gw-swipe-panel" data-panel="advisories">
+      <div class="hub-hero">
+        <div>
+          <h2>Official Advisories &amp; Public Notices</h2>
+          <p id="publicHubCountNote">Latest announcements published by the Barangay Sampaloc I Secretariat.</p>
+        </div>
+      </div>
+
+      <div class="hub-filter-row" id="publicCategoryFilters">
+        <button type="button" class="hub-filter-pill active" data-category="">All (Top 6)</button>
+        <button type="button" class="hub-filter-pill" data-category="Advisory">Advisory</button>
+        <button type="button" class="hub-filter-pill" data-category="Health &amp; Safety">Health &amp; Safety</button>
+        <button type="button" class="hub-filter-pill" data-category="Community Event">Community Event</button>
+        <button type="button" class="hub-filter-pill" data-category="Public Notice">Public Notice</button>
+      </div>
+
+      <div class="hub-advisory-grid" id="publicAdvisoriesGrid"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="gw-footer">
+  &copy; <span id="gwYear">2026</span> Barangay Sampaloc I, City of Dasmariñas, Cavite &middot; Official e-Governance Portal
+</footer>
+
+<!-- POP-UP AUTH MODAL -->
+<div class="gw-modal-backdrop" id="authGatewayModal" aria-hidden="true">
+  <div class="gw-modal-card gw-auth-modal">
+    <div class="gw-modal-head">
+      <div class="gw-modal-brand">
+        <img src="assets/img/sampaloc1-logo.png" alt="Seal" class="sb-brand-logo">
+        <div>
+          <h3 id="authModalHeading">Barangay Sampaloc I Portal</h3>
+          <span class="gw-modal-sub">Citizen e-Services &amp; Officials Command Center</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="closeAuthModalBtn" aria-label="Close">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="auth-role-tabs">
+      <div class="auth-role-tab active" data-role-tab="citizen">Citizen Portal</div>
+      <div class="auth-role-tab" data-role-tab="staff">Barangay Staff / Admin</div>
+    </div>
+
+    <div id="citizenAuthSection">
+      <div class="auth-subtabs">
+        <div class="auth-subtab active" id="tabCitizenLogin">Resident Sign In</div>
+        <div class="auth-subtab" id="tabCitizenRegister">New Resident Registration</div>
+      </div>
+
+      <form id="citizenLoginForm">
+        <div class="field">
+          <label for="citLoginId">Resident ID or Email Address *</label>
+          <input type="text" id="citLoginId" placeholder="e.g. RS-00901 or resident@email.com" required>
+        </div>
+        <div class="field">
+          <label for="citLoginPin">Portal PIN / Password *</label>
+          <input type="password" id="citLoginPin" placeholder="Enter your PIN or password" required>
+        </div>
+        <div id="citLoginErr" class="gw-form-error"></div>
+        <button type="submit" class="btn btn-navy btn-block"><i data-lucide="log-in"></i> Sign In to Citizen Portal</button>
+      </form>
+
+      <form id="citizenRegisterForm" class="is-hidden">
+        <div class="name-split-grid">
+          <div class="field">
+            <label for="regFirstName">First Name *</label>
+            <input type="text" id="regFirstName" maxlength="60" placeholder="Juan" required>
+          </div>
+          <div class="field">
+            <label for="regMi">M.I.</label>
+            <input type="text" id="regMi" maxlength="3" placeholder="D.">
+          </div>
+          <div class="field">
+            <label for="regLastName">Last Name *</label>
+            <input type="text" id="regLastName" maxlength="60" placeholder="Dela Cruz" required>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="field">
+            <label for="regDob">Date of Birth *</label>
+            <input type="date" id="regDob" required>
+          </div>
+          <div class="field">
+            <label for="regGender">Gender *</label>
+            <select id="regGender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regCivil">Civil Status *</label>
+            <select id="regCivil" required>
+              <option value="Single">Single</option>
+              <option value="Married">Married</option>
+              <option value="Widowed">Widowed</option>
+              <option value="Separated">Separated</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regPurok">Purok / Zone *</label>
+            <select id="regPurok" required>
+              <option value="Purok 1">Purok 1</option>
+              <option value="Purok 2">Purok 2</option>
+              <option value="Purok 3">Purok 3</option>
+              <option value="Purok 4">Purok 4</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="regHousehold">Household No. (5 Digits, Opt.)</label>
+            <input type="text" id="regHousehold" maxlength="5" inputmode="numeric" placeholder="e.g. 00910 (blank = auto)">
+            <label style="display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px;margin-top:6px;">
+            <input type="checkbox" id="regHouseholdHead" style="width:auto;"> Register as Household Head (auto when creating new household)
+          </label>
+        </div>
+          <div class="field">
+            <label for="regContact">Mobile Number *</label>
+            <div class="ph-mobile-wrap">
+              <span class="ph-mobile-prefix">+63</span>
+              <input type="tel" id="regContact" inputmode="numeric" pattern="9\d{9}" maxlength="16" placeholder="9171234567" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email Address *</label>
+            <input type="email" id="regEmail" maxlength="120" placeholder="juan@email.com" required>
+          </div>
+          <div class="field">
+            <label for="regOccupation">Occupation (Opt.)</label>
+            <input type="text" id="regOccupation" maxlength="100" placeholder="e.g. Teacher">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regPin">Create Portal PIN / Password (4–32 chars) *</label>
+          <input type="password" id="regPin" minlength="4" maxlength="32" placeholder="Create your PIN or password" required>
+        </div>
+
+        <div id="citRegErr" class="gw-form-error"></div>
+        <button type="submit" class="btn btn-gold btn-block"><i data-lucide="user-plus"></i> Create Citizen Account</button>
+      </form>
+    </div>
+
+    <div id="staffAuthSection" class="is-hidden">
+      <form id="staffLoginForm" class="auth-login-stack">
+        <div class="field">
+          <label for="staffUsername">Staff Username *</label>
+          <input type="text" id="staffUsername" autocomplete="username" placeholder="Enter barangay staff username" required>
+        </div>
+        <div class="field">
+          <label for="staffPassword">Password *</label>
+          <input type="password" id="staffPassword" autocomplete="current-password" placeholder="Enter password" required>
+        </div>
+        <div id="staffLoginErr" class="gw-form-error"></div>
+        <div class="auth-form-actions">
+          <button type="submit" class="btn btn-navy btn-block"><i data-lucide="shield-check"></i> Sign In to Command Center</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-bridge.js"></script>
+  <script src="assets/js/gateway-modal.js?v=4"></script>
+</body>
+</html>
