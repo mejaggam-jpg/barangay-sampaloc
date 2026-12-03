@@ -1,152 +1,79 @@
-document.addEventListener('DOMContentLoaded', () => {
-  if (window.lucide) lucide.createIcons();
-
-  const grids = Array.from(document.querySelectorAll('.mfa-otp-grid'));
-  const form = document.getElementById('mfaVerifyForm');
-  const submitBtn = document.getElementById('verifySubmitBtn');
-
-  function syncGrid(grid) {
-    const targetId = grid.dataset.otpTarget;
-    const hiddenInput = document.getElementById(targetId);
-    const boxes = Array.from(grid.querySelectorAll('.mfa-digit'));
-    const code = boxes.map((b) => b.value.replace(/\D/g, '')).join('');
-    if (hiddenInput) hiddenInput.value = code;
-    boxes.forEach((b) => b.classList.toggle('is-filled', b.value !== ''));
-    return code;
-  }
-
-  function allGridsComplete() {
-    return grids.every((g) => syncGrid(g).length === 6);
-  }
-
-  function maybeAutoSubmit() {
-    if (allGridsComplete() && form) {
-      if (submitBtn) submitBtn.disabled = true;
-      form.submit();
-    }
-  }
-
-  grids.forEach((grid) => {
-    const boxes = Array.from(grid.querySelectorAll('.mfa-digit'));
-
-    boxes.forEach((box, idx) => {
-      // Remove maxlength block so typing over an existing digit works instantly
-      box.removeAttribute('maxlength');
-
-      box.addEventListener('focus', () => {
-        box.select();
-      });
-
-      box.addEventListener('keydown', (e) => {
-        // Instant single-digit entry + immediate jump to next box
-        if (/^\d$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          e.preventDefault();
-          box.value = e.key;
-          syncGrid(grid);
-
-          if (idx < boxes.length - 1) {
-            boxes[idx + 1].focus();
-          } else {
-            maybeAutoSubmit();
-          }
-          return;
-        }
-
-        // Instant Backspace: clear current box (or previous if empty) and step back 1 box
-        if (e.key === 'Backspace') {
-          e.preventDefault();
-          if (box.value !== '') {
-            box.value = '';
-            syncGrid(grid);
-            if (idx > 0) boxes[idx - 1].focus();
-          } else if (idx > 0) {
-            boxes[idx - 1].value = '';
-            syncGrid(grid);
-            boxes[idx - 1].focus();
-          }
-          return;
-        }
-
-        if (e.key === 'ArrowLeft' && idx > 0) {
-          e.preventDefault();
-          boxes[idx - 1].focus();
-        } else if (e.key === 'ArrowRight' && idx < boxes.length - 1) {
-          e.preventDefault();
-          boxes[idx + 1].focus();
-        }
-      });
-
-      // Fallback for mobile keyboards / OS OTP autofill
-      box.addEventListener('input', () => {
-        const clean = box.value.replace(/\D/g, '');
-        if (!clean) {
-          box.value = '';
-          syncGrid(grid);
-          return;
-        }
-
-        if (clean.length > 1) {
-          clean.slice(0, 6).split('').forEach((digit, offset) => {
-            if (boxes[offset]) boxes[offset].value = digit;
-          });
-          boxes[Math.min(clean.length, 5)]?.focus();
-        } else {
-          box.value = clean;
-          if (idx < boxes.length - 1) {
-            boxes[idx + 1].focus();
-          }
-        }
-
-        syncGrid(grid);
-        maybeAutoSubmit();
-      });
-
-      box.addEventListener('paste', (e) => {
-        const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '');
-        if (!pasted) return;
-        e.preventDefault();
-        pasted.slice(0, 6).split('').forEach((digit, offset) => {
-          if (boxes[offset]) boxes[offset].value = digit;
-        });
-        boxes[Math.min(pasted.length, 5)]?.focus();
-        syncGrid(grid);
-        maybeAutoSubmit();
-      });
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify Sign-In — Barangay Sampaloc I</title>
+  <link rel="stylesheet" href="assets/css/civic-theme.css">
+  <link rel="stylesheet" href="assets/css/verify-mfa.css">
+</head>
+<body class="mfa-page">
+  <div class="mfa-card">
+    <div class="mfa-head">
+      <img src="assets/img/sampaloc1-logo.png" alt="Barangay Sampaloc I" style="width:52px;height:52px;object-fit:contain;">
+      <div>
+        <h1 style="margin:0;font-size:20px;">Two-Step Verification</h1>
+        <p style="margin:4px 0 0;font-size:13px;color:#64748b;" id="mfaSubText">Enter the 6-digit code from your Authenticator App to continue.</p>
+      </div>
+    </div>
+    <div id="mfaVerifyError" class="mfa-banner err" style="display:none;margin-bottom:14px;"></div>
+    <form id="mfaVerifyForm">
+      <input type="hidden" id="otpCodeHidden" name="otp_code" value="">
+      <div class="mfa-otp-grid" data-otp-target="otpCodeHidden">
+        <input class="mfa-digit" type="text" inputmode="numeric" autofocus>
+        <input class="mfa-digit" type="text" inputmode="numeric">
+        <input class="mfa-digit" type="text" inputmode="numeric">
+        <input class="mfa-digit" type="text" inputmode="numeric">
+        <input class="mfa-digit" type="text" inputmode="numeric">
+        <input class="mfa-digit" type="text" inputmode="numeric">
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button type="submit" id="verifySubmitBtn" class="btn btn-navy" style="flex:1;">Verify & Sign In</button>
+        <a href="index.html" class="btn btn-outline" id="cancelMfaBtn">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/otpauth@9/dist/otpauth.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="assets/js/supabase-config.js"></script>
+  <script src="assets/js/supabase-bridge.js"></script>
+  <script src="assets/js/verify-mfa.js?v=2"></script>
+  <script>
+    document.getElementById('cancelMfaBtn')?.addEventListener('click', () => {
+      localStorage.removeItem('bsi_pending_mfa_user');
     });
 
-    // Focus the first box immediately on load
-    if (boxes[0] && boxes[0].hasAttribute('autofocus')) {
-      boxes[0].focus();
-    }
-  });
-
-  form?.addEventListener('submit', (e) => {
-    if (!allGridsComplete()) {
+    document.getElementById('mfaVerifyForm')?.addEventListener('submit', (e) => {
       e.preventDefault();
-      const firstEmpty = document.querySelector('.mfa-digit:not(.is-filled)');
-      firstEmpty?.focus();
-      return;
-    }
-    if (submitBtn) submitBtn.disabled = true;
-  });
+      const pending = JSON.parse(localStorage.getItem('bsi_pending_mfa_user') || 'null');
+      if (!pending) { window.location.href = 'index.html'; return; }
 
-  // 30-second resend cooldown
-  const resendBtn = document.getElementById('resendOtpBtn');
-  const resendLabel = document.getElementById('resendOtpLabel');
-  if (resendBtn && resendLabel) {
-    let secondsLeft = 30;
-    resendBtn.disabled = true;
-    resendLabel.textContent = `Resend Code (${secondsLeft}s)`;
+      const errBox = document.getElementById('mfaVerifyError');
+      const submitBtn = document.getElementById('verifySubmitBtn');
+      const code = (document.getElementById('otpCodeHidden')?.value || '').replace(/\D/g, '');
 
-    const timer = setInterval(() => {
-      secondsLeft -= 1;
-      if (secondsLeft <= 0) {
-        clearInterval(timer);
-        resendBtn.disabled = false;
-        resendLabel.textContent = 'Resend Code';
-      } else {
-        resendLabel.textContent = `Resend Code (${secondsLeft}s)`;
+      if (pending.totp_secret && window.OTPAuth) {
+        const totp = new OTPAuth.TOTP({
+          algorithm: 'SHA1',
+          digits: 6,
+          period: 30,
+          secret: OTPAuth.Secret.fromBase32(pending.totp_secret)
+        });
+        if (totp.validate({ token: code, window: 1 }) === null) {
+          if (errBox) {
+            errBox.textContent = 'Invalid or expired 6-digit Authenticator code. Please try again.';
+            errBox.style.display = 'flex';
+          }
+          if (submitBtn) submitBtn.disabled = false;
+          return;
+        }
       }
-    }, 1000);
-  }
-});
+
+      localStorage.setItem('bsi_staff_user', JSON.stringify(pending));
+      localStorage.removeItem('bsi_pending_mfa_user');
+      window.location.href = 'admin.html';
+    });
+  </script>
+</body>
+</html>
