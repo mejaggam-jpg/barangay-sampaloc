@@ -832,7 +832,7 @@
     }
 
     if (action === 'save_mfa') {
-      const method = data.mfa_method || 'none';
+      const method = data.mfa_method !== undefined ? data.mfa_method : (cleanStaff.mfa_method || 'none');
       const enabled = method === 'none' ? 0 : 1;
       const patch = {
         mfa_enabled: enabled,
@@ -840,9 +840,12 @@
         email: data.email !== undefined ? String(data.email).trim() : cleanStaff.email,
         contact: data.contact !== undefined ? formatPhMobile(data.contact) : cleanStaff.contact
       };
+      if (data.totp_secret !== undefined) {
+        patch.totp_secret = data.totp_secret;
+      }
       await dbUpdate('staff_users', 'id', cleanStaff.id, patch);
       setSession(LS_STAFF_KEY, { ...cleanStaff, ...patch });
-      return makeResponse({ ok: true, mfa_enabled: enabled, mfa_method: method });
+      return makeResponse({ ok: true, mfa_enabled: enabled, mfa_method: method, totp_secret: patch.totp_secret ?? cleanStaff.totp_secret });
     }
 
     return makeResponse({ ok: false, error: 'Unknown admin action.' }, 400);
