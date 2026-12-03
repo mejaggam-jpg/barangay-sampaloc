@@ -269,6 +269,35 @@
   }
 
   async function handleAuth(action, params, data) {
+    async function sendEmailOtp(user) {
+      const pubKey = (window.EMAILJS_PUBLIC_KEY || '').trim();
+      const svcId = (window.EMAILJS_SERVICE_ID || '').trim();
+      const tplId = (window.EMAILJS_TEMPLATE_ID || '').trim();
+      if (!pubKey || !svcId || !tplId || !window.emailjs) {
+        throw new Error('EmailJS is not configured. Add your EmailJS keys in assets/js/supabase-config.js.');
+      }
+      if (!user.email) {
+        throw new Error('No email address is set on this staff account.');
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+
+      await dbUpdate('staff_users', 'id', user.id, {
+        email_otp_hash: otp,
+        email_otp_expires_at: expiresAt,
+        email_otp_attempts: 0
+      });
+
+      window.emailjs.init({ publicKey: pubKey });
+      await window.emailjs.send(svcId, tplId, {
+        to_email: user.email,
+        to_name: user.full_name || user.username,
+        otp_code: otp
+      });
+
+      return { email_otp_hash: otp, email_otp_expires_at: expiresAt };
+    }
+
     if (action === 'staff_login') {
       const username = String(data.username || '').trim();
       const password = String(data.password || '');
@@ -287,12 +316,35 @@
       delete cleanUser.password;
 
       if (Number(user.mfa_enabled) === 1 && user.mfa_method && user.mfa_method !== 'none') {
+        if (user.mfa_method === 'email' || user.mfa_method === 'both') {
+          try {
+            const otpData = await sendEmailOtp(cleanUser);
+            cleanUser.email_otp_hash = otpData.email_otp_hash;
+            cleanUser.email_otp_expires_at = otpData.email_otp_expires_at;
+          } catch (err) {
+            return makeResponse({ ok: false, error: err.message || 'Could not send Email OTP.' }, 500);
+          }
+        }
         setSession(LS_PENDING_MFA_KEY, cleanUser);
         return makeResponse({ ok: true, mfa_required: true, mfa_method: user.mfa_method, redirect: 'verify_mfa.html' });
       }
       setSession(LS_STAFF_KEY, cleanUser);
       await logActivity(cleanUser.full_name, cleanUser.role, 'Signed in to Admin Portal', cleanUser.position, 'Authentication');
       return makeResponse({ ok: true, redirect: 'admin.html', user: cleanUser });
+    }
+
+    if (action === 'resend_email_otp') {
+      const pending = getSession(LS_PENDING_MFA_KEY);
+      if (!pending) return makeResponse({ ok: false, error: 'Session expired. Please sign in again.' }, 401);
+      try {
+        const otpData = await sendEmailOtp(pending);
+        pending.email_otp_hash = otpData.email_otp_hash;
+        pending.email_otp_expires_at = otpData.email_otp_expires_at;
+        setSession(LS_PENDING_MFA_KEY, pending);
+        return makeResponse({ ok: true });
+      } catch (err) {
+        return makeResponse({ ok: false, error: err.message || 'Failed to resend Email OTP.' }, 500);
+      }
     }
 
     if (action === 'citizen_login') {
